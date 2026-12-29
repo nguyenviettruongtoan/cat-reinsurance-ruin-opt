@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>cat-reinsurance-ruin-opt — Interactive Analytics Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#94a3b8; --accent:#14b8a6; --blue:#38bdf8; --red:#f87171; --amber:#fbbf24; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px; line-height:1.45; }
+  .wrap { max-width:1360px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+  h1 { font-size:1.45rem; font-weight:700; color:#f8fafc; }
+  .sub { color:var(--muted); font-size:0.86rem; margin-top:4px; }
+  .badge { background:#0f2942; color:var(--blue); border:1px solid #1e3a5f; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:18px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .kpi .lbl { font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+  .kpi .val { font-size:1.3rem; font-weight:700; color:#f8fafc; margin-top:3px; }
+  .kpi .hint { font-size:0.74rem; color:var(--accent); margin-top:2px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(480px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .plot { width:100%; height:340px; }
+  footer { margin-top:18px; color:var(--muted); font-size:0.78rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>cat-reinsurance-ruin-opt</h1>
+      <div class="sub">Heavy-Tailed Catastrophe Ruin Theory, Optimal Multi-Layer Reinsurance &amp; Right-Censored Tail-DRO | Author: Nguyen Viet Truong Toan (HUIT)</div>
+    </div>
+    <span class="badge">Backend: CPP17 &bull; 15 seeds &times; 25,000 paths</span>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lbl">Best EVA Policy</div><div class="val">$4.51M</div><div class="hint">SL CVaR-Opt (uncapped)</div></div>
+    <div class="kpi"><div class="lbl">Volterra Exact Error</div><div class="val">2.51e-05</div><div class="hint">Exp &amp; Gerber-Shiu verified</div></div>
+    <div class="kpi"><div class="lbl">Stackelberg ρ*</div><div class="val">11.10</div><div class="hint">DWL: $5.43M</div></div>
+    <div class="kpi"><div class="lbl">Peak C++17 Speedup</div><div class="val">427.9&times;</div><div class="hint">vs Pure Python/NumPy mirror</div></div>
+    <div class="kpi"><div class="lbl">Run Mode</div><div class="val">FULL</div><div class="hint">Elapsed: 227.8s</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div id="p_treaty" class="plot"></div></div>
+    <div class="card"><div id="p_blindspot" class="plot"></div></div>
+    <div class="card"><div id="p_is" class="plot"></div></div>
+    <div class="card"><div id="p_stack" class="plot"></div></div>
+    <div class="card"><div id="p_est" class="plot"></div></div>
+    <div class="card"><div id="p_clim" class="plot"></div></div>
+    <div class="card"><div id="p_cp" class="plot"></div></div>
+    <div class="card"><div id="p_bm" class="plot"></div></div>
+  </section>
+
+  <footer>All metrics computed from live C++17/PyTorch benchmark CSVs &bull; Interactive Plotly CDN dashboard (&lt; 300 KB).</footer>
+</div>
+
+<script>
+const D = {"meta":{"mode":"full","backend":"cpp17","n_seeds":15,"n_paths":25000,"elapsed":227.84,"exp1_exp_err":2.511593924126032e-05,"exp1_gs_err":1.0231501483048966e-05,"max_speedup":427.8625733827067,"stack_rho":11.095294117647057,"stack_dwl":5.4286935020358555},"treaty":{"policy":["Uninsured","Quota-Share","XoL (single)","SL VaR-Opt (capped)","SL CVaR-Opt (uncapped)","QS + XoL","XoL 3-Layer Tower","SL CVaR (Wang \u03bb=0.35)","SL CVaR (DualPower \u03b3=0.75)"],"eva_cvar":[-5.161,-1.532,2.732,-0.095,4.514,2.732,2.732,2.001,4.247],"eva_cvar_ci":[0.431,0.022,0.05,0.785,0.039,0.05,0.05,0.057,0.042],"scr995":[98.919,6.148,30.92,11.752,10.322,30.921,30.921,27.665,12.396],"tvar999":[389.8,20.692,45.19,301.072,10.322,45.192,45.193,27.665,12.396],"ruin10":[10.371,0.032,0.727,1.788,0.093,0.727,0.727,4.817,0.281]},"is_ht":[{"regime":"heavy_tail_lomax","threshold":80.0,"ground_truth":0.0067585571955323,"method":"crude_mc","est_mean":0.0068613333333333,"est_ci95":0.0003797104218289,"sample_var":0.0068140892035681,"rel_se":0.0772466954157242,"runtime_ms":6.996386676716308,"vrf_vs_crude":1.0},{"regime":"heavy_tail_lomax","threshold":80.0,"ground_truth":0.0067585571955323,"method":"trunc_esscher_is","est_mean":0.006792875990643,"est_ci95":0.0002505311747887,"sample_var":0.0045874636338847,"rel_se":0.0633814717443734,"runtime_ms":24.20304665962855,"vrf_vs_crude":1.4853718192416066},{"regime":"heavy_tail_lomax","threshold":80.0,"ground_truth":0.0067585571955323,"method":"asmussen_kroese","est_mean":0.0067465182001544,"est_ci95":2.918149146138241e-05,"sample_var":4.185066801385723e-05,"rel_se":0.0060537878791226,"runtime_ms":8.088513327917704,"vrf_vs_crude":162.81912635927148},{"regime":"heavy_tail_lomax","threshold":150.0,"ground_truth":0.0013599745194368,"method":"crude_mc","est_mean":0.0013786666666666,"est_ci95":0.0001336613879984,"sample_var":0.001376766643999,"rel_se":0.1725557326123254,"runtime_ms":5.026433333599319,"vrf_vs_crude":1.0},{"regime":"heavy_tail_lomax","threshold":150.0,"ground_truth":0.0013599745194368,"method":"trunc_esscher_is","est_mean":0.0014319886598876,"est_ci95":0.0004431383649105,"sample_var":0.0171150018304996,"rel_se":0.6083978899301927,"runtime_ms":30.230506664762892,"vrf_vs_crude":0.0804420973853263},{"regime":"heavy_tail_lomax","threshold":150.0,"ground_truth":0.0013599745194368,"method":"asmussen_kroese","est_mean":0.0013596911297629,"est_ci95":3.370815075478784e-06,"sample_var":7.920933329950607e-07,"rel_se":0.0041389235356449,"runtime_ms":8.250320008179793,"vrf_vs_crude":1738.1368920165862},{"regime":"heavy_tail_lomax","threshold":250.0,"ground_truth":0.0004026166876681,"method":"crude_mc","est_mean":0.0004053333333333,"est_ci95":5.971261444824786e-05,"sample_var":0.0004051743936424,"rel_se":0.3161980734547215,"runtime_ms":7.573666668031365,"vrf_vs_crude":1.0},{"regime":"heavy_tail_lomax","threshold":250.0,"ground_truth":0.0004026166876681,"method":"trunc_esscher_is","est_mean":0.0033440260353543,"est_ci95":0.0068067590611789,"sample_var":3.794016121951538,"rel_se":30.59763151100533,"runtime_ms":43.718220006364085,"vrf_vs_crude":0.0001067930078889},{"regime":"heavy_tail_lomax","threshold":250.0,"ground_truth":0.0004026166876681,"method":"asmussen_kroese","est_mean":0.0004024140462543,"est_ci95":8.658880174228494e-07,"sample_var":4.411661977004512e-08,"rel_se":0.0032994331894587,"runtime_ms":7.540146665026744,"vrf_vs_crude":9184.166777834667},{"regime":"heavy_tail_lomax","threshold":400.0,"ground_truth":0.0001364032567127,"method":"crude_mc","est_mean":0.0001306666666666,"est_ci95":3.1844445031629294e-05,"sample_var":0.0001306517327359,"rel_se":0.5299841030623367,"runtime_ms":6.090186668249468,"vrf_vs_crude":1.0},{"regime":"heavy_tail_lomax","threshold":400.0,"ground_truth":0.0001364032567127,"method":"trunc_esscher_is","est_mean":5.096632988511623e-09,"est_ci95":6.751145530391244e-09,"sample_var":3.2417194763227787e-12,"rel_se":8.348202427371258e-05,"runtime_ms":46.007626658926405,"vrf_vs_crude":40303219.84682647},{"regime":"heavy_tail_lomax","threshold":400.0,"ground_truth":0.0001364032567127,"method":"asmussen_kroese","est_mean":0.0001362853893071,"est_ci95":2.3410351451281426e-07,"sample_var":4.005230549114048e-09,"rel_se":0.0029343979877168,"runtime_ms":10.4371133299234,"vrf_vs_crude":32620.277692847445},{"regime":"heavy_tail_lomax","threshold":600.0,"ground_truth":5.449348180608105e-05,"method":"crude_mc","est_mean":5.6e-05,"est_ci95":2.995397286679456e-05,"sample_var":5.599637318826087e-05,"rel_se":0.8684911307505027,"runtime_ms":8.38083999309068,"vrf_vs_crude":1.0},{"regime":"heavy_tail_lomax","threshold":600.0,"ground_truth":5.449348180608105e-05,"method":"trunc_esscher_is","est_mean":5.5003322731143554e-17,"est_ci95":1.0783498936992735e-16,"sample_var":9.595892214507342e-28,"rel_se":3.595241917627837e-12,"runtime_ms":65.24166666592161,"vrf_vs_crude":5.83545249743468e+22},{"regime":"heavy_tail_lomax","threshold":600.0,"ground_truth":5.449348180608105e-05,"method":"asmussen_kroese","est_mean":5.446377770198022e-05,"est_ci95":9.097093769279821e-08,"sample_var":5.781783716908411e-10,"rel_se":0.0027907206046802,"runtime_ms":9.245046666668108,"vrf_vs_crude":96849.65043660055}],"stack":{"rho":[0.05,0.1471,0.2441,0.3412,0.4382,0.5353,0.6324,0.7294,0.8265,0.9235,1.0206,1.1176,1.2147,1.3118,1.4088,1.5059,1.6029,1.7,1.7971,1.8941,1.9912,2.0882,2.1853,2.2824,2.3794,2.4765,2.5735,2.6706,2.7676,2.8647,2.9618,3.0588,3.1559,3.2529,3.35,3.4471,3.5441,3.6412,3.7382,3.8353,3.9324,4.0294,4.1265,4.2235,4.3206,4.4176,4.5147,4.6118,4.7088,4.8059,4.9029,5.0,5.0971,5.1941,5.2912,5.3882,5.4853,5.5824,5.6794,5.7765,5.8735,5.9706,6.0676,6.1647,6.2618,6.3588,6.4559,6.5529,6.65,6.7471,6.8441,6.9412,7.0382,7.1353,7.2324,7.3294,7.4265,7.5235,7.6206,7.7176,7.8147,7.9118,8.0088,8.1059,8.2029,8.3,8.3971,8.4941,8.5912,8.6882,8.7853,8.8824,8.9794,9.0765,9.1735,9.2706,9.3676,9.4647,9.5618,9.6588,9.7559,9.8529,9.95,10.0471,10.1441,10.2412,10.3382,10.4353,10.5324,10.6294,10.7265,10.8235,10.9206,11.0176,11.1147,11.2118,11.3088,11.4059,11.5029,11.6],"ins":[5.478,4.864,4.403,4.049,3.754,3.497,3.268,3.062,2.872,2.696,2.533,2.378,2.231,2.09,1.956,1.828,1.704,1.585,1.468,1.355,1.245,1.139,1.035,0.934,0.835,0.739,0.646,0.554,0.465,0.377,0.292,0.207,0.125,0.043,-0.036,-0.114,-0.191,-0.265,-0.338,-0.41,-0.481,-0.551,-0.619,-0.686,-0.752,-0.818,-0.882,-0.946,-1.008,-1.07,-1.131,-1.192,-1.251,-1.31,-1.367,-1.424,-1.48,-1.535,-1.59,-1.645,-1.698,-1.752,-1.804,-1.855,-1.906,-1.956,-2.005,-2.054,-2.103,-2.151,-2.199,-2.247,-2.294,-2.341,-2.387,-2.432,-2.477,-2.522,-2.566,-2.61,-2.653,-2.697,-2.739,-2.781,-2.823,-2.865,-2.907,-2.948,-2.99,-3.03,-3.071,-3.111,-3.151,-3.19,-3.229,-3.268,-3.306,-3.345,-3.383,-3.421,-3.458,-3.496,-3.533,-3.57,-3.606,-3.643,-3.679,-3.715,-3.75,-3.785,-3.82,-3.855,-3.89,-3.924,-3.958,-3.991,-4.009,-4.009,-4.009,-4.009],"re":[-0.862,-0.507,-0.307,-0.154,-0.026,0.092,0.183,0.274,0.351,0.422,0.496,0.571,0.643,0.703,0.763,0.82,0.879,0.947,1.007,1.056,1.12,1.161,1.217,1.255,1.312,1.346,1.382,1.414,1.474,1.503,1.549,1.589,1.626,1.658,1.697,1.736,1.74,1.771,1.792,1.831,1.85,1.87,1.903,1.921,1.951,1.992,2.027,2.051,2.066,2.104,2.136,2.157,2.162,2.186,2.202,2.218,2.244,2.259,2.293,2.321,2.344,2.354,2.347,2.37,2.399,2.387,2.402,2.441,2.481,2.487,2.507,2.545,2.572,2.594,2.564,2.578,2.601,2.61,2.624,2.658,2.687,2.699,2.695,2.724,2.745,2.773,2.793,2.822,2.84,2.84,2.864,2.881,2.903,2.893,2.895,2.914,2.933,2.959,2.975,3.0,3.016,3.039,3.04,3.063,3.075,3.09,3.086,3.109,3.113,3.128,3.148,3.169,3.145,3.144,3.151,3.149,0.0,0.0,0.0,0.0],"joint_stack":-0.921,"joint_coop":4.508,"joint_un":-5.226},"est":[{"n_obs":250,"method":"Naive Gamma MLE","scr_rel_err_mean":-0.5859,"scr_breach_995_mean":0.0326},{"n_obs":250,"method":"Naive Lognormal MLE","scr_rel_err_mean":0.42,"scr_breach_995_mean":0.0024},{"n_obs":250,"method":"Uncensored POT-GPD","scr_rel_err_mean":-0.5527,"scr_breach_995_mean":0.0284},{"n_obs":250,"method":"Censored POT-GPD (unreg)","scr_rel_err_mean":0.3179,"scr_breach_995_mean":0.0098},{"n_obs":250,"method":"Censored POT-GPD (L2 reg)","scr_rel_err_mean":0.0344,"scr_breach_995_mean":0.01},{"n_obs":250,"method":"PyTorch Neural GPD (cov)","scr_rel_err_mean":-0.1644,"scr_breach_995_mean":0.0096},{"n_obs":250,"method":"Bootstrap Tail-DRO","scr_rel_err_mean":2.8389,"scr_breach_995_mean":0.0022},{"n_obs":500,"method":"Naive Gamma MLE","scr_rel_err_mean":-0.5815,"scr_breach_995_mean":0.0314},{"n_obs":500,"method":"Naive Lognormal MLE","scr_rel_err_mean":0.4143,"scr_breach_995_mean":0.0025},{"n_obs":500,"method":"Uncensored POT-GPD","scr_rel_err_mean":-0.5276,"scr_breach_995_mean":0.0253},{"n_obs":500,"method":"Censored POT-GPD (unreg)","scr_rel_err_mean":0.5642,"scr_breach_995_mean":0.0057},{"n_obs":500,"method":"Censored POT-GPD (L2 reg)","scr_rel_err_mean":0.3688,"scr_breach_995_mean":0.0059},{"n_obs":500,"method":"PyTorch Neural GPD (cov)","scr_rel_err_mean":-0.2813,"scr_breach_995_mean":0.0119},{"n_obs":500,"method":"Bootstrap Tail-DRO","scr_rel_err_mean":1.6262,"scr_breach_995_mean":0.0015},{"n_obs":1000,"method":"Naive Gamma MLE","scr_rel_err_mean":-0.5832,"scr_breach_995_mean":0.0317},{"n_obs":1000,"method":"Naive Lognormal MLE","scr_rel_err_mean":0.3798,"scr_breach_995_mean":0.0024},{"n_obs":1000,"method":"Uncensored POT-GPD","scr_rel_err_mean":-0.5659,"scr_breach_995_mean":0.0293},{"n_obs":1000,"method":"Censored POT-GPD (unreg)","scr_rel_err_mean":0.0586,"scr_breach_995_mean":0.0069},{"n_obs":1000,"method":"Censored POT-GPD (L2 reg)","scr_rel_err_mean":0.0179,"scr_breach_995_mean":0.0073},{"n_obs":1000,"method":"PyTorch Neural GPD (cov)","scr_rel_err_mean":-0.1041,"scr_breach_995_mean":0.0091},{"n_obs":1000,"method":"Bootstrap Tail-DRO","scr_rel_err_mean":1.0799,"scr_breach_995_mean":0.0019},{"n_obs":2000,"method":"Naive Gamma MLE","scr_rel_err_mean":-0.5874,"scr_breach_995_mean":0.0322},{"n_obs":2000,"method":"Naive Lognormal MLE","scr_rel_err_mean":0.3846,"scr_breach_995_mean":0.0024},{"n_obs":2000,"method":"Uncensored POT-GPD","scr_rel_err_mean":-0.5558,"scr_breach_995_mean":0.0279},{"n_obs":2000,"method":"Censored POT-GPD (unreg)","scr_rel_err_mean":0.1137,"scr_breach_995_mean":0.0054},{"n_obs":2000,"method":"Censored POT-GPD (L2 reg)","scr_rel_err_mean":0.0405,"scr_breach_995_mean":0.006},{"n_obs":2000,"method":"PyTorch Neural GPD (cov)","scr_rel_err_mean":-0.1154,"scr_breach_995_mean":0.008},{"n_obs":2000,"method":"Bootstrap Tail-DRO","scr_rel_err_mean":0.6713,"scr_breach_995_mean":0.0025},{"n_obs":5000,"method":"Naive Gamma MLE","scr_rel_err_mean":-0.5834,"scr_breach_995_mean":0.0315},{"n_obs":5000,"method":"Naive Lognormal MLE","scr_rel_err_mean":0.4209,"scr_breach_995_mean":0.0022},{"n_obs":5000,"method":"Uncensored POT-GPD","scr_rel_err_mean":-0.5518,"scr_breach_995_mean":0.0271},{"n_obs":5000,"method":"Censored POT-GPD (unreg)","scr_rel_err_mean":0.0502,"scr_breach_995_mean":0.005},{"n_obs":5000,"method":"Censored POT-GPD (L2 reg)","scr_rel_err_mean":0.0552,"scr_breach_995_mean":0.0047},{"n_obs":5000,"method":"PyTorch Neural GPD (cov)","scr_rel_err_mean":-0.0957,"scr_breach_995_mean":0.0062},{"n_obs":5000,"method":"Bootstrap Tail-DRO","scr_rel_err_mean":0.3431,"scr_breach_995_mean":0.003}],"clim":[{"alpha":2.8,"policy":"Uninsured","ruin_10yr_mean":0.0655},{"alpha":2.8,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.0067},{"alpha":2.8,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.0016},{"alpha":2.8,"policy":"XoL (single)","ruin_10yr_mean":0.0209},{"alpha":2.4,"policy":"Uninsured","ruin_10yr_mean":0.088},{"alpha":2.4,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.0127},{"alpha":2.4,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.0013},{"alpha":2.4,"policy":"XoL (single)","ruin_10yr_mean":0.0134},{"alpha":2.2,"policy":"Uninsured","ruin_10yr_mean":0.102},{"alpha":2.2,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.018},{"alpha":2.2,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.001},{"alpha":2.2,"policy":"XoL (single)","ruin_10yr_mean":0.0098},{"alpha":2.0,"policy":"Uninsured","ruin_10yr_mean":0.1203},{"alpha":2.0,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.0261},{"alpha":2.0,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.0008},{"alpha":2.0,"policy":"XoL (single)","ruin_10yr_mean":0.006},{"alpha":1.85,"policy":"Uninsured","ruin_10yr_mean":0.3645},{"alpha":1.85,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.0839},{"alpha":1.85,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.025},{"alpha":1.85,"policy":"XoL (single)","ruin_10yr_mean":0.1442},{"alpha":1.7,"policy":"Uninsured","ruin_10yr_mean":0.3549},{"alpha":1.7,"policy":"SL VaR-Opt (capped)","ruin_10yr_mean":0.0945},{"alpha":1.7,"policy":"SL CVaR-Opt (uncapped)","ruin_10yr_mean":0.0149},{"alpha":1.7,"policy":"XoL (single)","ruin_10yr_mean":0.0856}],"cp":[{"default_label":"No Default","tvar995_mean":10.569,"tvar999_mean":10.569,"ruin_10yr_mean":0.001},{"default_label":"$150M","tvar995_mean":12.465,"tvar999_mean":262.058,"ruin_10yr_mean":0.018},{"default_label":"$100M","tvar995_mean":23.436,"tvar999_mean":262.058,"ruin_10yr_mean":0.031},{"default_label":"$60M","tvar995_mean":121.9,"tvar999_mean":262.058,"ruin_10yr_mean":0.049},{"default_label":"$40M","tvar995_mean":121.9,"tvar999_mean":262.058,"ruin_10yr_mean":0.059}],"bm":[{"kernel":"Annual CRN Simulator","size":50000,"speedup":79.135,"cpp_ms":28.402,"python_ms":2247.557},{"kernel":"Asmussen-Kroese IS","size":50000,"speedup":91.926,"cpp_ms":15.755,"python_ms":1448.268},{"kernel":"Panjer Poisson","size":4096,"speedup":427.656,"cpp_ms":2.138,"python_ms":914.242},{"kernel":"Tilted Radix-2 FFT","size":262144,"speedup":0.965,"cpp_ms":77.874,"python_ms":75.113},{"kernel":"Volterra Ruin","size":4000,"speedup":2.131,"cpp_ms":21.191,"python_ms":45.163}],"frag":[{"scenario":"Frictionless (c=0, slope=0)","k_layers":1,"eva_cvar_mean":2.561},{"scenario":"Frictionless (c=0, slope=0)","k_layers":2,"eva_cvar_mean":2.561},{"scenario":"Frictionless (c=0, slope=0)","k_layers":3,"eva_cvar_mean":2.561},{"scenario":"Frictionless (c=0, slope=0)","k_layers":4,"eva_cvar_mean":2.561},{"scenario":"Realistic Market (c=$0.25M, slope=0.05)","k_layers":1,"eva_cvar_mean":2.296},{"scenario":"Realistic Market (c=$0.25M, slope=0.05)","k_layers":2,"eva_cvar_mean":2.031},{"scenario":"Realistic Market (c=$0.25M, slope=0.05)","k_layers":3,"eva_cvar_mean":1.763},{"scenario":"Realistic Market (c=$0.25M, slope=0.05)","k_layers":4,"eva_cvar_mean":1.495}]};
+const baseLayout = (title, xt, yt) => ({
+  title: { text: title, font: { color: '#f1f5f9', size: 13 } },
+  paper_bgcolor: '#111827', plot_bgcolor: '#0f172a',
+  font: { color: '#cbd5e1', size: 11 },
+  margin: { l: 58, r: 20, t: 42, b: 48 },
+  xaxis: { title: xt, gridcolor: '#1e293b', zerolinecolor: '#334155' },
+  yaxis: { title: yt, gridcolor: '#1e293b', zerolinecolor: '#334155' },
+  legend: { bgcolor: 'rgba(17,24,39,0.75)', font: { size: 10 } }
+});
+const cfg = { responsive: true, displayModeBar: false };
+
+Plotly.newPlot('p_treaty', [{
+  type: 'bar', orientation: 'h',
+  y: D.treaty.policy, x: D.treaty.eva_cvar,
+  error_x: { type: 'data', array: D.treaty.eva_cvar_ci, color: '#e2e8f0' },
+  marker: { color: D.treaty.policy.map(p => p.includes('VaR-Opt') ? '#f87171' : p.includes('CVaR-Opt') ? '#14b8a6' : p === 'Uninsured' ? '#64748b' : '#38bdf8') }
+}], Object.assign(baseLayout('Out-of-Sample EVA (TVaR 99.5%, ±95% CI)', 'EVA ($M)', ''), { margin: { l: 155, r: 20, t: 42, b: 44 } }), cfg);
+
+Plotly.newPlot('p_blindspot', [{
+  type: 'scatter', mode: 'markers+text',
+  x: D.treaty.scr995, y: D.treaty.tvar999,
+  text: D.treaty.policy.map(s => s.replace(' (uncapped)','').replace(' (capped)','(cap)')),
+  textposition: 'top center', textfont: { size: 9, color: '#cbd5e1' },
+  marker: { size: 11, color: D.treaty.ruin10, colorscale: 'Tealrose', showscale: true, colorbar: { title: '10yr Ruin%' } }
+}], baseLayout('Solvency II VaR Blind Spot (99.5% SCR vs 99.9% TVaR)', '99.5% VaR SCR ($M)', '99.9% TVaR ($M)'), cfg);
+
+const isMethods = ['crude_mc','trunc_esscher_is','asmussen_kroese'];
+const isColors = { crude_mc:'#94a3b8', trunc_esscher_is:'#f87171', asmussen_kroese:'#14b8a6' };
+Plotly.newPlot('p_is', isMethods.map(m => {
+  const s = D.is_ht.filter(r => r.method === m);
+  return { type:'scatter', mode:'lines+markers', name:m, x:s.map(r=>r.threshold), y:s.map(r=>r.rel_se>0?r.rel_se*100:null), line:{color:isColors[m],width:2} };
+}), Object.assign(baseLayout('Heavy-Tail Rare-Event IS Relative SE (%)', 'Threshold x ($M)', 'Rel SE % (log)'), { yaxis:{ type:'log', gridcolor:'#1e293b', title:'Rel SE % (log)' } }), cfg);
+
+Plotly.newPlot('p_stack', [
+  { type:'scatter', mode:'lines', name:'Insurer EVA', x:D.stack.rho, y:D.stack.ins, line:{color:'#38bdf8',width:2} },
+  { type:'scatter', mode:'lines', name:'Reinsurer EVA', x:D.stack.rho, y:D.stack.re, line:{color:'#14b8a6',width:2} }
+], baseLayout('Stackelberg Reinsurer-Insurer Payoff Curve', 'Reinsurer Loading ρ_R', 'EVA ($M)'), cfg);
+
+const estMs = ['Naive Gamma MLE','Uncensored POT-GPD','Censored POT-GPD (unreg)','Censored POT-GPD (L2 reg)','PyTorch Neural GPD (cov)','Bootstrap Tail-DRO'];
+const estCol = ['#94a3b8','#fbbf24','#f87171','#38bdf8','#a78bfa','#14b8a6'];
+Plotly.newPlot('p_est', estMs.map((m,i)=>{
+  const s = D.est.filter(r=>r.method===m).sort((a,b)=>a.n_obs-b.n_obs);
+  return { type:'scatter', mode:'lines+markers', name:m, x:s.map(r=>r.n_obs), y:s.map(r=>r.scr_rel_err_mean*100), line:{color:estCol[i],width:2} };
+}), Object.assign(baseLayout('Right-Censored 99.5% SCR Relative Error (%)', 'Sample Size N (log)', 'SCR Error %'), { xaxis:{ type:'log', gridcolor:'#1e293b', title:'Sample Size N (log)' } }), cfg);
+
+const clPol = ['Uninsured','SL VaR-Opt (capped)','XoL (single)','SL CVaR-Opt (uncapped)'];
+const clCol = ['#94a3b8','#f87171','#38bdf8','#14b8a6'];
+Plotly.newPlot('p_clim', clPol.map((p,i)=>{
+  const s = D.clim.filter(r=>r.policy===p).sort((a,b)=>b.alpha-a.alpha);
+  return { type:'scatter', mode:'lines+markers', name:p, x:s.map(r=>r.alpha), y:s.map(r=>r.ruin_10yr_mean*100), line:{color:clCol[i],width:2} };
+}), Object.assign(baseLayout('Climate Tail-Thickening Stress Test (10yr Ruin %)', 'Pareto Tail α (heavier →)', '10yr Ruin %'), { xaxis:{ autorange:'reversed', gridcolor:'#1e293b', title:'Pareto Tail α' } }), cfg);
+
+Plotly.newPlot('p_cp', [
+  { type:'bar', name:'99.5% TVaR', x:D.cp.map(r=>r.default_label), y:D.cp.map(r=>r.tvar995_mean), marker:{color:'#38bdf8'} },
+  { type:'bar', name:'99.9% TVaR', x:D.cp.map(r=>r.default_label), y:D.cp.map(r=>r.tvar999_mean), marker:{color:'#f87171'} }
+], Object.assign(baseLayout('Wrong-Way Reinsurer Default Stress Test', 'Reinsurer Default Threshold', 'Net Loss TVaR ($M)'), { barmode:'group' }), cfg);
+
+Plotly.newPlot('p_bm', [{
+  type:'bar', orientation:'h',
+  y: D.bm.map(r=>r.kernel), x: D.bm.map(r=>r.speedup),
+  text: D.bm.map(r=>r.speedup.toFixed(1)+'×'), textposition:'outside',
+  marker:{ color:'#14b8a6' }
+}], Object.assign(baseLayout('Native C++17 vs Python/NumPy Speedup (×)', 'Speedup (log scale)', ''), { xaxis:{ type:'log', gridcolor:'#1e293b', title:'Speedup (×)' }, margin:{ l: 145, r: 45, t: 42, b: 44 } }), cfg);
+</script>
+</body>
+</html>

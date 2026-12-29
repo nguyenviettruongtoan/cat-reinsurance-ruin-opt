@@ -1,0 +1,19 @@
+{
+  "coc_r_diversified": 0.008,
+  "coc_r_solo": 0.06,
+  "analytical_rho_crit": 11.264150943396226,
+  "rho_star_mean": 11.095294117647057,
+  "rho_star_ci95": 0.1662499001230501,
+  "retention_star_mean": 134.00944923632366,
+  "retention_star_ci95": 2.082201325228496,
+  "coop_joint_eva_mean": 4.507978784053764,
+  "coop_joint_eva_ci95": 0.10318052276537981,
+  "stack_joint_eva_mean": -0.9207147179820916,
+  "stack_joint_eva_ci95": 0.19346990385201537,
+  "uninsured_joint_eva_mean": -5.2262454785424115,
+  "deadweight_loss_mean": 5.4286935020358555,
+  "deadweight_loss_ci95": 0.10778106808773269,
+  "insurer_eva_mean": -4.80259507502538,
+  "reinsurer_eva_mean": 4.001610305194125,
+  "solo_best_reinsurer_eva_mean": 0.0
+}
